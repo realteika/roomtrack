@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { User } from "../App";
-import supabase from "../supabaseClient";
+import { api } from "../apiClient";
 import "./AppLayout.css";
 
 interface NavItem {
@@ -60,12 +60,10 @@ function AppLayout({
 
   useEffect(() => {
     const fetchPhoto = async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("photo_url")
-        .eq("id", user.id)
-        .single();
-      if (data?.photo_url) setPhotoUrl(data.photo_url);
+      try {
+        const data = await api.getProfile(user.id);
+        if (data?.photo_url) setPhotoUrl(data.photo_url);
+      } catch (e) { /* silently fail */ }
     };
     fetchPhoto();
   }, [user.id]);
