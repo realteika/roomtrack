@@ -105,10 +105,14 @@ function Profile({ user, onBack, onLogout, onUpdateUser }: ProfileProps) {
     const fileExt = photoFile.name.split(".").pop();
     const fileName = `${user.id}.${fileExt}`;
 
-    // Upload to Supabase Storage (photo upload kept here; backend doesn't support file storage)
+    await supabase.storage.from("avatars").remove([fileName]);
+
     const { error: uploadErr } = await supabase.storage
       .from("avatars")
-      .upload(fileName, photoFile, { upsert: true });
+      .upload(fileName, photoFile, { 
+      upsert: true,
+      cacheControl: '3600'
+    });
 
     if (uploadErr) {
       setError(uploadErr.message);
