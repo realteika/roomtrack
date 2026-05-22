@@ -106,13 +106,16 @@ function Profile({ user, onBack, onLogout, onUpdateUser }: ProfileProps) {
     const fileName = `${user.id}.${fileExt}`;
 
     await supabase.storage.from("avatars").remove([fileName]);
+    console.log("Attempting upload with fileName:", fileName);
 
-    const { error: uploadErr } = await supabase.storage
+
+    const { error: uploadErr, data: uploadData } = await supabase.storage
       .from("avatars")
       .upload(fileName, photoFile, { 
       upsert: true,
       cacheControl: '3600'
     });
+    console.log("Upload result:", uploadData, uploadErr);
 
     if (uploadErr) {
       setError(uploadErr.message);
